@@ -11,4 +11,4 @@ RUN useradd --system --create-home appuser \
     && chown appuser /app/image-training /app/low-false-flag /app/text-training /app/text-training/modern /app/video-training /app/video-training/waverep
 USER appuser
 EXPOSE 8080
-CMD ["sh", "-c", "python restore_custom_models.py && HF_HUB_OFFLINE=1 exec uvicorn preview_api:app --host 0.0.0.0 --port \"${PORT:-8080}\" --workers 1 --limit-concurrency 12"]
+CMD ["sh", "-c", "HF_HOME=/tmp/hf-restore python restore_custom_models.py && HF_HUB_OFFLINE=1 exec uvicorn preview_api:app --host 0.0.0.0 --port \"${PORT:-8080}\" --workers 1 --limit-concurrency 12"]
