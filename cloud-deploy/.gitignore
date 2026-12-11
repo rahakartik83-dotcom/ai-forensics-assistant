@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/__pycache__/
+*.pyc
+*.ckpt
+*.joblib
+*.safetensors
+.npm-cache/
+.vercel/
+.env
+.env.*
+!.env.example

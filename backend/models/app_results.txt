@@ -1,0 +1,54 @@
+=========================================================================================================
+MEASURING FULL-SIZE IMAGE ACCURACY USING APP ANALYSIS FUNCTION
+Model: Organika/sdxl-detector + Metadata Provenance Rules
+Dataset: role=heldout_test from manifest_v3b.csv (Full-Size Original Raw Images)
+=========================================================================================================
+
+Indexing full-size raw images...
+Indexed 5282 valid raw candidates.
+Heldout test rows in manifest_v3b: 1784 (AI: 1349, REAL: 435)
+Successfully mapped all 1784 test rows to full-size raw files on disk.
+
+Running app analysis pipeline on full-size images in batches of 32...
+  Processed 320/1784 full-size images (17.9%) | Rate: 2.44 img/s | Est remaining: 10.0 min
+  Processed 640/1784 full-size images (35.9%) | Rate: 2.50 img/s | Est remaining: 7.6 min
+  Processed 960/1784 full-size images (53.8%) | Rate: 2.71 img/s | Est remaining: 5.1 min
+  Processed 1280/1784 full-size images (71.7%) | Rate: 2.82 img/s | Est remaining: 3.0 min
+  Processed 1600/1784 full-size images (89.7%) | Rate: 2.85 img/s | Est remaining: 1.1 min
+  Processed 1784/1784 full-size images (100.0%) | Rate: 2.87 img/s | Est remaining: 0.0 min
+
+Inference completed in 621.48s (2.87 img/s)
+
+=========================================================================================================
+RESULTS BREAKDOWN (FULL-SIZE IMAGES)
+=========================================================================================================
+
+1. RECALL PER HELD-OUT AI GENERATOR (Full-Size Images):
+Held-Out Generator       | Source Dataset                           | n     | Detected (>=0.5) | Recall (>=0.5)% | Strong AI (>=0.90)%
+-----------------------------------------------------------------------------------------------------------------------------
+FLUX.1-dev               | LukasT9/Flux-1-Dev-Images-1k             | 349   | 185              |  53.01%         |  37.54%
+FLUX.1-dev               | marco-willi/synthbuster-plus             | 200   | 63               |  31.50%         |  24.50%
+SD3-medium               | marco-willi/synthbuster-plus             | 200   | 51               |  25.50%         |  16.00%
+dalle3                   | marco-willi/synthbuster-plus             | 200   | 193              |  96.50%         |  94.50%
+imagen3                  | marco-willi/synthbuster-plus             | 200   | 85               |  42.50%         |  33.50%
+midjourney-v5            | marco-willi/synthbuster-plus             | 200   | 152              |  76.00%         |  69.50%
+-----------------------------------------------------------------------------------------------------------------------------
+OVERALL HELD-OUT AI      | ALL SOURCES                              | 1349  | 729              |  54.04%         |  45.00%
+
+2. FALSE POSITIVE RATE PER HELD-OUT REAL SOURCE (Full-Size Images):
+Held-Out Real Source                   | n     | FP (>=0.5) | FPR (>=0.5)%   | FP (>=0.90) | FPR (>=0.90)% 
+----------------------------------------------------------------------------------------------------
+AbdoTW/COCO_2014                       | 38    | 6          |  15.79%       | 5           |  13.16%
+Sadhana-24/StreetView-Image-Dataset-10K | 397   | 132        |  33.25%       | 94          |  23.68%
+----------------------------------------------------------------------------------------------------
+OVERALL HELD-OUT REAL                  | 435   | 138        |  31.72%       | 99          |  22.76%
+
+3. OVERALL HELD-OUT ACCURACY (Full-Size Images):
+  Standard Binary Accuracy (Threshold 0.50): 57.51% (1026/1784)
+
+4. APP OPERATIONAL 3-WAY VERDICT DISTRIBUTION:
+Class  | Total  | Strong AI (P>=0.90)    | Inconclusive (0.20-0.90)   | No Strong AI (P<0.20) 
+------------------------------------------------------------------------------------------
+AI     | 1349   | 607   (45.00%)       | 199   (14.75%)             | 543   (40.25%)
+REAL   | 435    | 99    (22.76%)       | 61    (14.02%)             | 275   (63.22%)
+=========================================================================================================

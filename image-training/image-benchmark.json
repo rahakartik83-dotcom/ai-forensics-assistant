@@ -1,0 +1,410 @@
+﻿{
+  "train": {
+    "real": 148,
+    "ai": 150
+  },
+  "method": "transfer",
+  "regularization": 0.1,
+  "threshold": 1.335879321129557,
+  "test_manifest_sha256": "e68249a57ee43906985ca1dc114841f4abd77b3e3c86ebfc433d9b4fd0df8fcb",
+  "smaug_gpu": true,
+  "validation_cap": 3,
+  "validation": {
+    "current": {
+      "n": 100,
+      "real": 55,
+      "ai": 45,
+      "correct": 61,
+      "false_flags": 8,
+      "ai_caught": 14
+    },
+    "trained": {
+      "n": 100,
+      "real": 55,
+      "ai": 45,
+      "correct": 97,
+      "false_flags": 2,
+      "ai_caught": 44
+    }
+  },
+  "test": {
+    "current": {
+      "n": 130,
+      "real": 64,
+      "ai": 66,
+      "correct": 73,
+      "false_flags": 13,
+      "ai_caught": 22
+    },
+    "trained": {
+      "n": 130,
+      "real": 64,
+      "ai": 66,
+      "correct": 119,
+      "false_flags": 3,
+      "ai_caught": 58
+    }
+  },
+  "test_generators": {
+    "alibaba/qwen-image-3": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "blackforestlabs/flux-3": {
+      "current": {
+        "n": 11,
+        "real": 0,
+        "ai": 11,
+        "correct": 5,
+        "false_flags": 0,
+        "ai_caught": 5
+      },
+      "trained": {
+        "n": 11,
+        "real": 0,
+        "ai": 11,
+        "correct": 8,
+        "false_flags": 0,
+        "ai_caught": 8
+      }
+    },
+    "bytedance/seedream/v5/pro": {
+      "current": {
+        "n": 14,
+        "real": 0,
+        "ai": 14,
+        "correct": 7,
+        "false_flags": 0,
+        "ai_caught": 7
+      },
+      "trained": {
+        "n": 14,
+        "real": 0,
+        "ai": 14,
+        "correct": 14,
+        "false_flags": 0,
+        "ai_caught": 14
+      }
+    },
+    "flux-2": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "flux-2-pro": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "google/nano-banana-2.1": {
+      "current": {
+        "n": 14,
+        "real": 0,
+        "ai": 14,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      },
+      "trained": {
+        "n": 14,
+        "real": 0,
+        "ai": 14,
+        "correct": 13,
+        "false_flags": 0,
+        "ai_caught": 13
+      }
+    },
+    "hidream-o1-image": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "ideogram/v4.5": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "kling-image/v3": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "krea-2/turbo": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "luma/agent/uni-1/v1": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "meta/muse-image": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "microsoft/mai-image-2.5": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      }
+    },
+    "nano-banana-pro": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "openai/gpt-image-2": {
+      "current": {
+        "n": 12,
+        "real": 0,
+        "ai": 12,
+        "correct": 5,
+        "false_flags": 0,
+        "ai_caught": 5
+      },
+      "trained": {
+        "n": 12,
+        "real": 0,
+        "ai": 12,
+        "correct": 9,
+        "false_flags": 0,
+        "ai_caught": 9
+      }
+    },
+    "qwen-image-2512": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "recraft/v4.1": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "xai/grok-imagine-image/v2.0": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    },
+    "z-image/turbo": {
+      "current": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 0,
+        "false_flags": 0,
+        "ai_caught": 0
+      },
+      "trained": {
+        "n": 1,
+        "real": 0,
+        "ai": 1,
+        "correct": 1,
+        "false_flags": 0,
+        "ai_caught": 1
+      }
+    }
+  },
+  "legacy_audit": {
+    "current": {
+      "n": 59,
+      "real": 44,
+      "ai": 15,
+      "correct": 44,
+      "false_flags": 3,
+      "ai_caught": 3
+    },
+    "trained": {
+      "n": 59,
+      "real": 44,
+      "ai": 15,
+      "correct": 58,
+      "false_flags": 1,
+      "ai_caught": 15
+    }
+  }
+}

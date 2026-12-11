@@ -1,0 +1,39 @@
+{
+  "models": [
+    {
+      "path": "image-training/image-model.joblib",
+      "bytes": 26036,
+      "sha256": "67ba51eaf13a92e88b2f0fe3be9d07b7b26140684c234796ee673c20a59c0d5c"
+    },
+    {
+      "path": "low-false-flag/source_adapted.joblib",
+      "bytes": 24124358,
+      "sha256": "a61022e810d5c8e8465e2aca0d7b6c1360919c08a5064ad21657882852ad395d"
+    },
+    {
+      "path": "text-training/hc3-text.joblib",
+      "bytes": 1948403,
+      "sha256": "34b27534f7a0e581f59a0bd98b2852f8e5f3788d95d1c8fd22f7868e4a04db86"
+    },
+    {
+      "path": "text-training/modern/trained-v8.joblib",
+      "bytes": 1506,
+      "sha256": "f06613586bd96dae44c2bf4167191e0a7ac08ae58123931deb94b52b60fba849"
+    },
+    {
+      "path": "text-training/raid-general.joblib",
+      "bytes": 1196310,
+      "sha256": "b9f4934fd017e617fd3c60468ba441f9fca4a6cfd31d0103cf3da5e7007ba5e0"
+    },
+    {
+      "path": "video-training/trained-video.joblib",
+      "bytes": 95200,
+      "sha256": "a98dd0dc5c241a1178bd02b1c29bc313cc0836c8e0c642542b2910e8c7f02cf9"
+    },
+    {
+      "path": "video-training/waverep/native-spectral.joblib",
+      "bytes": 9441,
+      "sha256": "93e632ed4afedf23440691cb33e173bdacb5804fd86b8a1d6448000784eb1863"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "calibrated",
+  "cutoff": 0.014234245582127714,
+  "train_n": 600,
+  "validation_paste": {
+    "n": 152,
+    "human": 104,
+    "ai": 48,
+    "correct": 145,
+    "accuracy": 0.9539473684210527,
+    "false_flags": 2,
+    "ai_caught": 43
+  },
+  "test_paste": {
+    "n": 200,
+    "human": 100,
+    "ai": 100,
+    "correct": 191,
+    "accuracy": 0.955,
+    "false_flags": 0,
+    "ai_caught": 91
+  },
+  "test_paste_without_vendor": {
+    "n": 156,
+    "human": 100,
+    "ai": 56,
+    "correct": 147,
+    "accuracy": 0.9423076923076923,
+    "false_flags": 0,
+    "ai_caught": 47
+  },
+  "validation_image": {
+    "n": 152,
+    "human": 104,
+    "ai": 48,
+    "correct": 148,
+    "accuracy": 0.9736842105263158,
+    "false_flags": 1,
+    "ai_caught": 45
+  },
+  "test_image": {
+    "n": 200,
+    "human": 100,
+    "ai": 100,
+    "correct": 183,
+    "accuracy": 0.915,
+    "false_flags": 0,
+    "ai_caught": 83
+  },
+  "test_image_without_vendor": {
+    "n": 156,
+    "human": 100,
+    "ai": 56,
+    "correct": 139,
+    "accuracy": 0.8910256410256411,
+    "false_flags": 0,
+    "ai_caught": 39
+  }
+}

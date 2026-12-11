@@ -1,0 +1,78 @@
+name: Deploy backend to Azure
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - cloud-deploy/backend/**
+      - cloud-deploy/Dockerfile
+      - cloud-deploy/download_models.py
+      - cloud-deploy/restore_custom_models.py
+      - cloud-deploy/custom_models_manifest.json
+      - cloud-deploy/requirements.txt
+      - .github/workflows/azure-backend.yml
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+concurrency:
+  group: azure-backend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.AZURE_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: azure-production
+    env:
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_CONTAINER_APP: ${{ vars.AZURE_CONTAINER_APP }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Confirm the target already exists
+        run: az containerapp show --name "$AZURE_CONTAINER_APP" --resource-group "$AZURE_RESOURCE_GROUP" --output none
+      - name: Restore custom models from separate storage
+        env:
+          AZURE_MODELS_STORAGE_ACCOUNT: ${{ vars.AZURE_MODELS_STORAGE_ACCOUNT }}
+          AZURE_MODELS_CONTAINER: ${{ vars.AZURE_MODELS_CONTAINER }}
+          CUSTOM_MODELS_BASE_URL: ${{ secrets.CUSTOM_MODELS_BASE_URL }}
+          CUSTOM_MODELS_SAS_TOKEN: ${{ secrets.CUSTOM_MODELS_SAS_TOKEN }}
+        run: |
+          if [ -n "$AZURE_MODELS_STORAGE_ACCOUNT" ]; then
+            container="${AZURE_MODELS_CONTAINER:-forensics-models}"
+            az storage blob download-batch \
+              --account-name "$AZURE_MODELS_STORAGE_ACCOUNT" \
+              --source "$container" \
+              --destination cloud-deploy/backend \
+              --auth-mode login \
+              --output none
+          elif [ -n "$CUSTOM_MODELS_BASE_URL" ]; then
+            python3 cloud-deploy/restore_custom_models.py
+          else
+            echo "Configure AZURE_MODELS_STORAGE_ACCOUNT or CUSTOM_MODELS_BASE_URL to restore custom .joblib models."
+            exit 1
+          fi
+          python3 cloud-deploy/restore_custom_models.py --verify-only
+      - name: Build and push a commit-tagged image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-backend:${GITHUB_SHA}"
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --tag "$image" cloud-deploy
+          docker push "$image"
+          printf 'IMAGE=%s\n' "$image" >> "$GITHUB_ENV"
+      - name: Update Azure and check the published API
+        run: |
+          az containerapp update --name "$AZURE_CONTAINER_APP" --resource-group "$AZURE_RESOURCE_GROUP" --image "$IMAGE" --output none
+          host=$(az containerapp show --name "$AZURE_CONTAINER_APP" --resource-group "$AZURE_RESOURCE_GROUP" --query properties.configuration.ingress.fqdn --output tsv)
+          test -n "$host"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 90 "https://$host/api/health"

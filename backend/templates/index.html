@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}DeepVerify — Multi-Signal Image Forensics & Deepfake Detection{% endblock %}
+
+{% block content %}
+<div class="dashboard-hero">
+    <div class="hero-badge">
+        <i data-lucide="scan"></i> MULTI-SIGNAL FORENSIC SUITE
+    </div>
+    <h1 class="hero-title">Physics-Grounded Digital Image Authenticity</h1>
+    <p class="hero-subtitle">
+        Cross-validating deep learning Vision Transformers with 2D Fast Fourier Transform frequency spectra,
+        JPEG Error Level Analysis, and block-level noise consistency.
+    </p>
+</div>
+
+<!-- Upload & Inspection Console -->
+<section class="console-section">
+    <div class="glass-card upload-container">
+        <div class="card-header">
+            <div class="card-header-left">
+                <i data-lucide="layers" class="header-icon"></i>
+                <span class="card-title">Forensic Ingestion Console</span>
+            </div>
+            <div class="card-header-right">
+                <span class="spec-badge">JPG / JPEG / PNG &bull; MAX 10MB</span>
+            </div>
+        </div>
+
+        <form id="uploadForm" class="dropzone-form" enctype="multipart/form-data">
+            <input type="file" id="fileInput" name="image" accept=".jpg,.jpeg,.png" class="file-input-hidden">
+            
+            <div class="dropzone" id="dropzone">
+                <div class="dropzone-content" id="dropzoneContent">
+                    <div class="pulse-radar">
+                        <i data-lucide="upload-cloud" class="upload-icon"></i>
+                    </div>
+                    <h3 class="dropzone-title">Drag & Drop Target Image for Forensic Audit</h3>
+                    <p class="dropzone-desc">or <span class="browse-btn">browse local files</span> from your filesystem</p>
+                    <div class="supported-formats">
+                        <span class="fmt-badge"><i data-lucide="check-circle-2"></i> Sensor Noise Analysis</span>
+                        <span class="fmt-badge"><i data-lucide="check-circle-2"></i> ELA Compression Deltas</span>
+                        <span class="fmt-badge"><i data-lucide="check-circle-2"></i> 2D FFT Lattice Spikes</span>
+                    </div>
+                </div>
+
+                <!-- File Selected State Preview -->
+                <div class="dropzone-preview hidden" id="dropzonePreview">
+                    <div class="preview-img-wrapper">
+                        <img id="previewImage" src="" alt="Selected Target">
+                    </div>
+                    <div class="preview-info">
+                        <div class="preview-name" id="previewFilename">image.jpg</div>
+                        <div class="preview-size" id="previewFilesize">0.00 MB</div>
+                        <div class="preview-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="changeFileBtn">
+                                <i data-lucide="refresh-cw"></i> Change Target
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="startAuditBtn">
+                                <i data-lucide="zap"></i> Execute Forensic Audit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Quick Demo Image Presets -->
+        <div class="quick-samples">
+            <span class="samples-label"><i data-lucide="sparkles"></i> Try Forensic Benchmark Presets:</span>
+            <div class="samples-buttons">
+                <button type="button" class="sample-btn" data-sample="authentic">
+                    <span class="dot dot-green"></span> Natural Camera Photo
+                </button>
+                <button type="button" class="sample-btn" data-sample="manipulated">
+                    <span class="dot dot-amber"></span> Spliced / Composite Edit
+                </button>
+                <button type="button" class="sample-btn" data-sample="synthetic">
+                    <span class="dot dot-red"></span> AI Generative (Synthetic)
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Active Analysis Pipeline Overlay Modal -->
+<div class="analysis-overlay hidden" id="analysisOverlay">
+    <div class="analysis-modal">
+        <div class="scanner-header">
+            <div class="scanner-title">
+                <i data-lucide="crosshair" class="spin-icon"></i>
+                <span>DeepVerify Forensic Pipeline Active</span>
+            </div>
+            <span class="scanner-status" id="scanStageText">Initializing analysis...</span>
+        </div>
+
+        <div class="scanner-radar">
+            <div class="radar-sweep"></div>
+            <div class="radar-grid"></div>
+            <div class="radar-crosshair"></div>
+        </div>
+
+        <div class="pipeline-steps">
+            <div class="pipeline-step" id="step-init">
+                <div class="step-indicator"><i data-lucide="loader-2"></i></div>
+                <div class="step-content">
+                    <div class="step-name">1. Initializing forensic analysis...</div>
+                    <div class="step-detail">Verifying Pillow image integrity & stream headers</div>
+                </div>
+            </div>
+            <div class="pipeline-step" id="step-ai">
+                <div class="step-indicator"><i data-lucide="circle"></i></div>
+                <div class="step-content">
+                    <div class="step-name">2. Running AI detector...</div>
+                    <div class="step-detail">Vision Transformer deep feature representation extraction</div>
+                </div>
+            </div>
+            <div class="pipeline-step" id="step-ela">
+                <div class="step-indicator"><i data-lucide="circle"></i></div>
+                <div class="step-content">
+                    <div class="step-name">3. Running ELA...</div>
+                    <div class="step-detail">JPEG Q90 compression delta and error level analysis</div>
+                </div>
+            </div>
+            <div class="pipeline-step" id="step-fft">
+                <div class="step-indicator"><i data-lucide="circle"></i></div>
+                <div class="step-content">
+                    <div class="step-name">4. Running FFT...</div>
+                    <div class="step-detail">2D Fast Fourier Transform frequency domain analysis</div>
+                </div>
+            </div>
+            <div class="pipeline-step" id="step-noise">
+                <div class="step-indicator"><i data-lucide="circle"></i></div>
+                <div class="step-content">
+                    <div class="step-name">5. Running noise analysis...</div>
+                    <div class="step-detail">32x32 block-level noise consistency and variance COV</div>
+                </div>
+            </div>
+            <div class="pipeline-step" id="step-meta">
+                <div class="step-indicator"><i data-lucide="circle"></i></div>
+                <div class="step-content">
+                    <div class="step-name">6. Reading metadata...</div>
+                    <div class="step-detail">Auditing EXIF hardware tags and generative software headers</div>
+                </div>
+            </div>
+            <div class="pipeline-step" id="step-fuse">
+                <div class="step-indicator"><i data-lucide="circle"></i></div>
+                <div class="step-content">
+                    <div class="step-name">7. Calculating verdict...</div>
+                    <div class="step-detail">Multi-signal synthesis and report compilation</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Audits History Table -->
+<section class="history-section">
+    <div class="glass-card history-container">
+        <div class="card-header">
+            <div class="card-header-left">
+                <i data-lucide="history" class="header-icon"></i>
+                <span class="card-title">Recent Forensic Audit Logs</span>
+                <span class="count-badge">{{ recent_scans|length }} Records</span>
+            </div>
+            {% if recent_scans %}
+            <div class="card-header-right">
+                <button type="button" class="btn btn-outline-danger btn-sm" id="clearHistoryBtn">
+                    <i data-lucide="trash-2"></i> Clear Audit Log
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if recent_scans %}
+        <div class="table-responsive">
+            <table class="audit-table">
+                <thead>
+                    <tr>
+                        <th>Scan ID</th>
+                        <th>Target File</th>
+                        <th>Forensic Verdict</th>
+                        <th>Confidence</th>
+                        <th>AI Probability</th>
+                        <th>Forensic Anomaly</th>
+                        <th>Timestamp</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scan in recent_scans %}
+                    <tr>
+                        <td class="mono-id">#{{ scan.id }}</td>
+                        <td class="filename-cell" title="{{ scan.filename }}">
+                            <div class="file-name-truncate">
+                                <i data-lucide="file-image"></i> {{ scan.filename }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if scan.category == 'Likely Authentic' %}
+                                <span class="badge badge-success"><i data-lucide="shield-check"></i> Likely Authentic</span>
+                            {% elif scan.category == 'Possibly Manipulated' %}
+                                <span class="badge badge-warning"><i data-lucide="alert-triangle"></i> Possibly Manipulated</span>
+                            {% elif scan.category == 'Likely AI-Generated' %}
+                                <span class="badge badge-danger"><i data-lucide="cpu"></i> Likely AI-Generated</span>
+                            {% else %}
+                                <span class="badge badge-inconclusive"><i data-lucide="help-circle"></i> Inconclusive</span>
+                            {% endif %}
+                        </td>
+                        <td class="mono-val font-bold">{{ "%.1f"|format(scan.final_score) }}%</td>
+                        <td class="mono-val">{{ "%.3f"|format(scan.ai_score) }}</td>
+                        <td class="mono-val">{{ "%.3f"|format(scan.forensic_score) }}</td>
+                        <td class="timestamp-cell">{{ scan.upload_time }}</td>
+                        <td>
+                            <a href="{{ url_for('main.results', scan_id=scan.id) }}" class="btn btn-table-view">
+                                <i data-lucide="external-link"></i> Report
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-history">
+            <div class="empty-icon"><i data-lucide="file-search"></i></div>
+            <div class="empty-title">No Audit Records Available</div>
+            <p class="empty-desc">Upload an image above to run multi-signal deepfake and manipulation forensics.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Methodology Deep-Dive Section -->
+<section class="methodology-section" id="methodology">
+    <div class="section-header">
+        <div class="hero-badge"><i data-lucide="book-open"></i> ARCHITECTURE & FORENSIC SIGNALS</div>
+        <h2 class="section-title">How DeepVerify Analyzes Digital Evidence</h2>
+        <p class="section-subtitle">A multi-layered defense combining physical signal processing with neural classifiers.</p>
+    </div>
+
+    <div class="methodology-grid">
+        <div class="glass-card method-card">
+            <div class="method-icon"><i data-lucide="activity"></i></div>
+            <h3 class="method-title">JPEG Error Level Analysis (ELA)</h3>
+            <p class="method-desc">
+                Re-compresses the image at Q90 to measure regional error rates. Spliced or composited regions
+                exhibit distinct re-compression differentials compared to the surrounding background canvas.
+            </p>
+            <div class="method-footer">
+                <code>ela_score = min(1.0, mean*0.005 + (std/256)*0.3)</code>
+            </div>
+        </div>
+
+        <div class="glass-card method-card">
+            <div class="method-icon"><i data-lucide="radio"></i></div>
+            <h3 class="method-title">2D Fast Fourier Transform (FFT)</h3>
+            <p class="method-desc">
+                Converts spatial pixel intensities into 2D frequency spectra to detect transposed-convolution
+                checkerboard artifacts and periodic upsampling lattice spikes left by GAN/diffusion decoders.
+            </p>
+            <div class="method-footer">
+                <code>peak_ratio = (P95 - median) / std</code>
+            </div>
+        </div>
+
+        <div class="glass-card method-card">
+            <div class="method-icon"><i data-lucide="grid"></i></div>
+            <h3 class="method-title">32x32 Block Noise Consistency</h3>
+            <p class="method-desc">
+                Extracts high-frequency noise residuals across a 32x32 pixel grid to compute Coefficient of Variation (COV).
+                Authentic camera sensors produce uniform noise variance; spliced areas trigger local variance spikes.
+            </p>
+            <div class="method-footer">
+                <code>COV = std(block_var) / mean(block_var)</code>
+            </div>
+        </div>
+
+        <div class="glass-card method-card">
+            <div class="method-icon"><i data-lucide="binary"></i></div>
+            <h3 class="method-title">Vision Transformer & Cross-Guardrails</h3>
+            <p class="method-desc">
+                Deep ViT model analyzes non-linear visual patch representations. The expert fusion engine enforces
+                physical cross-validation guardrails to eliminate false-positive neural hallucinations on web imagery.
+            </p>
+            <div class="method-footer">
+                <code>0.45*ELA + 0.25*FFT + 0.30*Noise</code>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

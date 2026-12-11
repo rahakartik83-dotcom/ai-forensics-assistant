@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Forensic Audit #{{ scan.id }} — DeepVerify Report{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <!-- Top Action Bar -->
+    <div class="report-action-bar">
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
+            <i data-lucide="arrow-left"></i> Analyze Another Image
+        </a>
+        <div class="action-buttons-group">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+                <i data-lucide="printer"></i> Print / Export Report
+            </button>
+            <button type="button" class="btn btn-secondary" id="copySummaryBtn">
+                <i data-lucide="copy"></i> Copy Verdict
+            </button>
+        </div>
+    </div>
+
+    <!-- Scientific Disclaimer Banner -->
+    <div class="scientific-disclaimer-banner">
+        <i data-lucide="info" class="disclaimer-icon"></i>
+        <span><strong>Forensic Notice:</strong> DeepVerify is an investigative assistance tool. Verdicts and confidence values represent probabilistic system evidence, not mathematical certainty. Absence of suspicious signals does not prove absolute authenticity.</span>
+    </div>
+
+    <!-- Header Summary Card -->
+    <div class="glass-card report-header-card">
+        <div class="report-meta-row">
+            <div class="meta-item">
+                <span class="meta-label">FORENSIC AUDIT RECORD</span>
+                <span class="meta-value mono-val">#{{ scan.id }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">TARGET FILENAME</span>
+                <span class="meta-value filename-highlight">{{ scan.filename }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">TIMESTAMP (UTC)</span>
+                <span class="meta-value">{{ scan.upload_time }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">ANALYSIS PROTOCOL</span>
+                <span class="meta-value mono-val">DV-MULTISIGNAL-v3.0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Verdict Banner -->
+    <div class="verdict-banner-card 
+        {% if scan.category == 'Likely Authentic' %}verdict-authentic
+        {% elif scan.category == 'Possibly Manipulated' %}verdict-manipulated
+        {% elif scan.category == 'Likely AI-Generated' %}verdict-ai
+        {% else %}verdict-inconclusive{% endif %}">
+        
+        <div class="verdict-left">
+            <div class="verdict-badge-large">
+                {% if scan.category == 'Likely Authentic' %}
+                    <i data-lucide="shield-check" class="verdict-icon"></i>
+                {% elif scan.category == 'Possibly Manipulated' %}
+                    <i data-lucide="alert-triangle" class="verdict-icon"></i>
+                {% elif scan.category == 'Likely AI-Generated' %}
+                    <i data-lucide="cpu" class="verdict-icon"></i>
+                {% else %}
+                    <i data-lucide="help-circle" class="verdict-icon"></i>
+                {% endif %}
+                <div class="verdict-text-block">
+                    <span class="verdict-caption">PRIMARY FORENSIC ASSESSMENT</span>
+                    <h2 class="verdict-title">{{ scan.category | upper }}</h2>
+                </div>
+            </div>
+            <p class="verdict-explanation">{{ scan.explanation }}</p>
+        </div>
+
+        <div class="verdict-right">
+            <div class="confidence-gauge">
+                <div class="confidence-circle">
+                    <svg viewBox="0 0 100 100" class="circle-svg">
+                        <circle class="circle-bg" cx="50" cy="50" r="42" />
+                        <circle class="circle-progress" cx="50" cy="50" r="42" 
+                                style="stroke-dashoffset: calc(264 - (264 * {{ scan.final_score }}) / 100);" />
+                    </svg>
+                    <div class="gauge-text">
+                        <span class="gauge-value mono-val">{{ "%.1f"|format(scan.final_score) }}%</span>
+                        <span class="gauge-label">SYSTEM CONFIDENCE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section: AI Detection Primary Card -->
+    <div class="glass-card ai-detection-card">
+        <div class="card-header">
+            <div class="card-header-left">
+                <i data-lucide="brain-circuit" class="header-icon"></i>
+                <span class="card-title">AI Vision Detection Engine</span>
+            </div>
+            <div class="card-header-right">
+                <span class="spec-badge">Pretrained Vision Transformer (ViT)</span>
+            </div>
+        </div>
+
+        <div class="ai-overview-grid">
+            <div class="ai-stat-box">
+                <span class="stat-label">AI-GENERATED SCORE</span>
+                <span class="stat-value mono-val font-bold">{{ "%.1f"|format(scan.ai_score * 100) }}%</span>
+                <span class="stat-sub">{{ "%.4f"|format(scan.ai_score) }} (Normalized 0.0 – 1.0)</span>
+            </div>
+            <div class="ai-stat-box">
+                <span class="stat-label">PREDICTED CLASS</span>
+                <span class="stat-value {% if scan.ai_score >= 0.50 %}text-danger{% else %}text-success{% endif %}">
+                    {% if scan.ai_score >= 0.50 %}Synthetic / AI-Generated{% else %}Natural / Camera Photo{% endif %}
+                </span>
+                <span class="stat-sub">Decision Boundary: 0.5000</span>
+            </div>
+            <div class="ai-stat-box">
+                <span class="stat-label">ACTIVE VISION MODEL</span>
+                <span class="stat-value mono-val font-sm">umm-maybe/AI-image-detector</span>
+                <span class="stat-sub">PyTorch &bull; Cached Pipeline</span>
+            </div>
+        </div>
+
+        <div class="progress-bar-container large-bar mt-3">
+            <div class="progress-fill fill-ai" style="width: {{ scan.ai_score * 100 }}%;"></div>
+        </div>
+        <div class="bar-labels">
+            <span>0% Natural / Human</span>
+            <span>50% Threshold</span>
+            <span>100% Synthetic / Generative</span>
+        </div>
+    </div>
+
+    <!-- Evidence Matrix & Quantitative Signals Grid -->
+    <div class="report-grid">
+        <!-- Visual Evidence Matrix -->
+        <div class="glass-card evidence-matrix-card">
+            <div class="card-header">
+                <div class="card-header-left">
+                    <i data-lucide="eye" class="header-icon"></i>
+                    <span class="card-title">Visual Forensic Evidence Matrix</span>
+                </div>
+                <div class="view-toggles">
+                    <button type="button" class="toggle-btn active" data-view="split">Side-by-Side</button>
+                    <button type="button" class="toggle-btn" data-view="original">Original</button>
+                    <button type="button" class="toggle-btn" data-view="heatmap">Forensic Heatmap</button>
+                </div>
+            </div>
+
+            <div class="matrix-display-area view-split" id="matrixContainer">
+                <div class="matrix-pane pane-original">
+                    <div class="pane-label"><i data-lucide="image"></i> Original Ingested Target</div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('main.uploaded_file', filename=scan.stored_filename) }}" alt="Original Target" id="matrixOriginal">
+                    </div>
+                </div>
+
+                <div class="matrix-pane pane-heatmap">
+                    <div class="pane-label"><i data-lucide="flame"></i> Forensic Residual Heatmap (ELA + Noise)</div>
+                    <div class="image-wrapper">
+                        <img src="{{ url_for('main.uploaded_file', filename=scan.heatmap_path) }}" alt="Forensic Heatmap" id="matrixHeatmap">
+                    </div>
+                </div>
+            </div>
+
+            <div class="heatmap-legend">
+                <div class="legend-scale">
+                    <span class="legend-label">Uniform / Baseline</span>
+                    <div class="legend-gradient"></div>
+                    <span class="legend-label">Elevated Residuals</span>
+                </div>
+                <p class="legend-caption">
+                    Blue indicates uniform compression and homogeneous noise variance. Warmer yellow/red tones highlight areas with elevated forensic residuals, localized filtering, or compression differentials.
+                </p>
+            </div>
+        </div>
+
+        <!-- Quantitative Physical Signal Breakdown -->
+        <div class="glass-card metrics-card">
+            <div class="card-header">
+                <div class="card-header-left">
+                    <i data-lucide="bar-chart-3" class="header-icon"></i>
+                    <span class="card-title">Physics-Based Forensic Signals</span>
+                </div>
+            </div>
+
+            <div class="metrics-list">
+                <!-- JPEG ELA Score -->
+                <div class="metric-row">
+                    <div class="metric-info">
+                        <div class="metric-title-group">
+                            <span class="metric-name">JPEG Error Level Analysis (ELA)</span>
+                            <span class="metric-tech">Q90 Compression Delta</span>
+                        </div>
+                        <span class="metric-val mono-val">{{ "%.4f"|format(scan.ela_score) }}</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill fill-ela" style="width: {{ scan.ela_score * 100 }}%;"></div>
+                    </div>
+                    <div class="metric-detail-text">
+                        Measures pixel resave difference variance. Elevated values indicate JPEG compression history mismatches (e.g. image splicing).
+                    </div>
+                </div>
+
+                <!-- 2D FFT Score -->
+                <div class="metric-row">
+                    <div class="metric-info">
+                        <div class="metric-title-group">
+                            <span class="metric-name">2D Fourier Frequency Spectrum</span>
+                            <span class="metric-tech">High-Frequency Peak Ratio</span>
+                        </div>
+                        <span class="metric-val mono-val">{{ "%.4f"|format(scan.fft_score) }}</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill fill-fft" style="width: {{ scan.fft_score * 100 }}%;"></div>
+                    </div>
+                    <div class="metric-detail-text">
+                        Analyzes high-frequency spectrum for periodic lattice artifacts from transposed convolutions.
+                    </div>
+                </div>
+
+                <!-- Block Noise Consistency -->
+                <div class="metric-row">
+                    <div class="metric-info">
+                        <div class="metric-title-group">
+                            <span class="metric-name">32x32 Block Noise Consistency</span>
+                            <span class="metric-tech">Noise Variance COV</span>
+                        </div>
+                        <span class="metric-val mono-val">{{ "%.4f"|format(scan.noise_score) }}</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill fill-noise" style="width: {{ scan.noise_score * 100 }}%;"></div>
+                    </div>
+                    <div class="metric-detail-text">
+                        Measures spatial homogeneity of camera sensor noise across blocks.
+                    </div>
+                </div>
+
+                <!-- Composite Forensic Anomaly Index -->
+                <div class="metric-row metric-row-composite">
+                    <div class="metric-info">
+                        <div class="metric-title-group">
+                            <span class="metric-name font-bold">Physical Forensic Anomaly Index</span>
+                            <span class="metric-tech">Composite Signal</span>
+                        </div>
+                        <span class="metric-val mono-val font-bold">{{ "%.4f"|format(scan.forensic_score) }}</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill fill-composite" style="width: {{ scan.forensic_score * 100 }}%;"></div>
+                    </div>
+                    <div class="metric-detail-text">
+                        Physical anomaly index: 0.40 &times; ELA + 0.30 &times; FFT + 0.30 &times; Noise.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metadata & EXIF Audit Section -->
+    <div class="glass-card exif-card">
+        <div class="card-header">
+            <div class="card-header-left">
+                <i data-lucide="file-code" class="header-icon"></i>
+                <span class="card-title">Structural & EXIF Metadata Audit</span>
+            </div>
+            <div class="card-header-right">
+                {% if scan.metadata_flags %}
+                    <span class="spec-badge">{{ scan.metadata_flags|length }} Flags Identified</span>
+                {% else %}
+                    <span class="spec-badge">Clean Metadata</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="exif-content">
+            <ul class="audit-flag-list">
+                {% for flag in scan.metadata_flags %}
+                <li class="flag-item">
+                    <i data-lucide="chevron-right" class="flag-icon"></i>
+                    <span>{{ flag }}</span>
+                </li>
+                {% else %}
+                <li class="flag-item">
+                    <i data-lucide="check" class="flag-icon"></i>
+                    <span>No anomalous software strings or AI signatures detected in headers.</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Matrix view switcher
+    const viewButtons = document.querySelectorAll('.toggle-btn');
+    const matrixContainer = document.getElementById('matrixContainer');
+
+    viewButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            viewButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const view = btn.getAttribute('data-view');
+            matrixContainer.className = `matrix-display-area view-${view}`;
+        });
+    });
+
+    // Copy summary clipboard action
+    document.getElementById('copySummaryBtn')?.addEventListener('click', () => {
+        const text = `DeepVerify Forensic Report #${"{{ scan.id }}"}\nTarget: ${"{{ scan.filename }}"}\nVerdict: ${"{{ scan.category }}"} (${"{{ '%.1f'|format(scan.final_score) }}"}% system confidence)\nAI Score: ${"{{ '%.1f'|format(scan.ai_score * 100) }}"}%\nExplanation: ${"{{ scan.explanation }}"}`;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copySummaryBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="check"></i> Copied!`;
+            lucide.createIcons();
+            setTimeout(() => {
+                btn.innerHTML = orig;
+                lucide.createIcons();
+            }, 2000);
+        });
+    });
+</script>
+{% endblock %}

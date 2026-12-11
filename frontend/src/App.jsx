@@ -1,0 +1,61 @@
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { ForensicsProvider } from './context/ForensicsContext';
+import ErrorBoundary from './components/common/ErrorBoundary';
+
+// Layouts
+import PublicLayout from './components/layout/PublicLayout';
+import DashboardLayout from './components/layout/DashboardLayout';
+
+// Pages
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import Analyze from './pages/Analyze';
+import Results from './pages/Results';
+import History from './pages/History';
+import Report from './pages/Report';
+import Settings from './pages/Settings';
+
+// Helper to scroll window to top on route change
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ForensicsProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <Routes>
+            {/* Public Website Routes */}
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+            </Route>
+
+            {/* Authenticated Dashboard / Forensic Suite Routes */}
+            <Route element={<DashboardLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/analyze" element={<Analyze />} />
+              <Route path="/results" element={<Results />} />
+              <Route path="/history" element={<History />} />
+              <Route path="/report" element={<Report />} />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
+
+            {/* Catch-all fallback redirecting to Home */}
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </BrowserRouter>
+      </ForensicsProvider>
+    </ErrorBoundary>
+  );
+}

@@ -1,0 +1,69 @@
+# Dependencies & virtual environments
+**/node_modules/
+.venv/
+venv/
+env/
+
+# Build & cache outputs
+**/dist/
+dist-ssr/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.npm-cache/
+.vercel/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment & sensitive credentials
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.pfx
+*.p12
+*credentials*.json
+*secret*.json
+
+# Temporary, uploads & runtime files
+temp/
+*.tmp
+backend/uploads/
+
+# Datasets, training/eval artifacts & large data files
+backend/data/
+backend/eval/
+backend/eval_stripped/
+image-training/smaug/
+*.npz
+*.npy
+*.parquet
+*.h5
+*.hdf5
+
+# Large model weights, custom models, caches, and CUDA/native binaries
+hub/
+image-training/cuda/
+*.safetensors
+*.ckpt
+*.joblib
+*.pt
+*.pth
+*.bin
+*.onnx
+*.dll
+*.so
+*.dylib
+*.exe
+
+# Editor / OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

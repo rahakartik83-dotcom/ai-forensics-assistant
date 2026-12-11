@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: ai-forensics-api
+    runtime: docker
+    plan: 2c-16g
+    healthCheckPath: /api/health
+    envVars:
+      - key: FRONTEND_ORIGINS
+        sync: false
