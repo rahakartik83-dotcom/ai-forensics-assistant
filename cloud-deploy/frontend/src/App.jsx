@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ForensicsProvider } from './context/ForensicsContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
+import ServerWakeupOverlay from './components/common/ServerWakeupOverlay';
 
 // Layouts
 import PublicLayout from './components/layout/PublicLayout';
@@ -35,6 +36,7 @@ export default function App() {
       <ForensicsProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <ServerWakeupOverlay />
           <Routes>
             {/* Public Website Routes */}
             <Route element={<PublicLayout />}>
