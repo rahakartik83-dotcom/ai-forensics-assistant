@@ -34,6 +34,11 @@
       "path": "video-training/waverep/native-spectral.joblib",
       "bytes": 9441,
       "sha256": "93e632ed4afedf23440691cb33e173bdacb5804fd86b8a1d6448000784eb1863"
+    },
+    {
+      "path": "video-training/waverep/weights_dinov2_G4.ckpt",
+      "bytes": 346163205,
+      "sha256": "50d639049d928986ba7d69861a4fe4f3e7afbba1843e3e089cdf6b4748f53d5b"
     }
   ]
 }
