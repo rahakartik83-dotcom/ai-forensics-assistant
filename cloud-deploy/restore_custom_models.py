@@ -14,7 +14,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST_PATH = ROOT / "custom_models_manifest.json"
-BACKEND_DIR = ROOT / "backend"
+BACKEND_DIR = ROOT / "backend" if (ROOT / "backend").is_dir() else ROOT
 
 
 def file_sha256(path: Path) -> str:
@@ -35,10 +35,27 @@ def build_url(base_url: str, rel_path: str, sas_token: str) -> str:
     return url
 
 
+def download_from_hf(repo_id: str, rel_path: str, target: Path, token: str | None) -> None:
+    os.environ.pop("HF_HUB_OFFLINE", None)
+    from huggingface_hub import hf_hub_download
+
+    cached = Path(
+        hf_hub_download(
+            repo_id=repo_id,
+            filename=rel_path,
+            repo_type="model",
+            token=token or None,
+        )
+    )
+    shutil.copy2(cached, target)
+
+
 def restore_models(verify_only: bool = False) -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     base_url = os.getenv("CUSTOM_MODELS_BASE_URL", "").strip()
     sas_token = os.getenv("CUSTOM_MODELS_SAS_TOKEN", "").strip()
+    hf_repo = os.getenv("HF_CUSTOM_MODELS_REPO", "").strip()
+    hf_token = os.getenv("HF_TOKEN", "").strip() or None
 
     for entry in manifest["models"]:
         rel_path = entry["path"]
@@ -52,16 +69,20 @@ def restore_models(verify_only: bool = False) -> None:
         if verify_only:
             raise RuntimeError(f"Missing or invalid custom model: {rel_path}")
 
-        if not base_url:
-            raise RuntimeError(
-                f"Custom model {rel_path} is missing locally and CUSTOM_MODELS_BASE_URL is not set."
-            )
-
         target.parent.mkdir(parents=True, exist_ok=True)
-        url = build_url(base_url, rel_path, sas_token)
-        print(f"Downloading {rel_path}...")
-        with urlopen(url, timeout=120) as response, target.open("wb") as output:
-            shutil.copyfileobj(response, output)
+        if hf_repo:
+            print(f"Downloading {rel_path} from HF repo {hf_repo}...")
+            download_from_hf(hf_repo, rel_path, target, hf_token)
+        elif base_url:
+            url = build_url(base_url, rel_path, sas_token)
+            print(f"Downloading {rel_path}...")
+            with urlopen(url, timeout=120) as response, target.open("wb") as output:
+                shutil.copyfileobj(response, output)
+        else:
+            raise RuntimeError(
+                f"Custom model {rel_path} is missing locally and neither "
+                "HF_CUSTOM_MODELS_REPO nor CUSTOM_MODELS_BASE_URL is set."
+            )
 
         actual_hash = file_sha256(target)
         if actual_hash != expected_hash:
