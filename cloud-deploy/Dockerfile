@@ -8,8 +8,7 @@ RUN python download_models.py
 COPY backend/ .
 RUN useradd --system --create-home appuser \
     && mkdir -p /app/image-training /app/low-false-flag /app/text-training/modern /app/video-training/waverep \
-    && chmod -R a+rX /app /opt/model-cache \
-    && chown -R appuser /app/image-training /app/low-false-flag /app/text-training /app/video-training
+    && chown appuser /app/image-training /app/low-false-flag /app/text-training /app/text-training/modern /app/video-training /app/video-training/waverep
 USER appuser
 EXPOSE 8080
 CMD ["sh", "-c", "python restore_custom_models.py && HF_HUB_OFFLINE=1 exec uvicorn preview_api:app --host 0.0.0.0 --port \"${PORT:-8080}\" --workers 1 --limit-concurrency 12"]
