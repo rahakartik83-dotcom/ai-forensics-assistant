@@ -1,3 +1,8 @@
+from hashlib import file_digest
+from pathlib import Path
+import shutil
+from urllib.request import urlopen
+
 from huggingface_hub import snapshot_download
 
 image_files = ["config.json", "preprocessor_config.json", "model.safetensors"]
@@ -18,17 +23,17 @@ for name, revision, files in (
 ):
     snapshot_download(name, revision=revision, allow_patterns=files)
 
-
-from hashlib import file_digest
-from pathlib import Path
-import shutil
-from urllib.request import urlopen
-
 checkpoint = Path("/app/video-training/waverep/weights_dinov2_G4.ckpt")
 checkpoint.parent.mkdir(parents=True, exist_ok=True)
-with urlopen("https://www.grip.unina.it/download/prog/WaveRep_SynthVideoDet/weights_dinov2_G4.ckpt",
-             timeout=60) as response, checkpoint.open("wb") as output:
-    shutil.copyfileobj(response, output)
-with checkpoint.open("rb") as model:
-    if file_digest(model, "sha256").hexdigest() != "50d639049d928986ba7d69861a4fe4f3e7afbba1843e3e089cdf6b4748f53d5b":
-        raise RuntimeError("WaveRep checkpoint digest mismatch")
+expected_digest = "50d639049d928986ba7d69861a4fe4f3e7afbba1843e3e089cdf6b4748f53d5b"
+try:
+    with urlopen("https://www.grip.unina.it/download/prog/WaveRep_SynthVideoDet/weights_dinov2_G4.ckpt",
+                 timeout=20) as response, checkpoint.open("wb") as output:
+        shutil.copyfileobj(response, output)
+    with checkpoint.open("rb") as model:
+        if file_digest(model, "sha256").hexdigest() != expected_digest:
+            checkpoint.unlink(missing_ok=True)
+            print("WaveRep upstream digest mismatch; will restore from model storage at startup.")
+except Exception as exc:
+    checkpoint.unlink(missing_ok=True)
+    print(f"WaveRep upstream download skipped ({exc}); will restore from model storage at startup.")
