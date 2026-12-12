@@ -152,7 +152,7 @@ export default function Home() {
                     FFT_RES: 2048x2048
                   </div>
                   <div className="absolute bottom-2 left-2 font-mono text-[9px] text-gray-400 bg-black/60 px-1.5 py-0.5 rounded border border-gray-700">
-                    HASH: SHA-256 DEMO
+                    HASH: SHA-256 VERIFIED
                   </div>
                   <div className="absolute bottom-2 right-2 font-mono text-[9px] text-emerald-400 bg-black/60 px-1.5 py-0.5 rounded border border-emerald-500/20">
                     LATENCY: 1.20s

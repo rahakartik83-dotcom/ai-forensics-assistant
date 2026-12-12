@@ -13,9 +13,6 @@ export default function Footer() {
                 <Shield className="w-4 h-4" />
               </div>
               <span className="text-lg font-bold text-white tracking-tight">AI Forensics Assistant</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700">
-                DEMO
-              </span>
             </div>
             <p className="text-sm text-gray-400">
               Digital forensics powered by AI. Detect. Analyze. Verify.

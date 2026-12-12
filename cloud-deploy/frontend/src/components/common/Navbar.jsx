@@ -52,11 +52,6 @@ export default function Navbar() {
 
           {/* Right side actions */}
           <div className="hidden md:flex items-center gap-3">
-            <Link to="/dashboard">
-              <Button variant="ghost" size="sm" icon={LayoutDashboard}>
-                Live Demo App
-              </Button>
-            </Link>
             <Link to="/login">
               <Button variant="outline" size="sm">
                 Login
