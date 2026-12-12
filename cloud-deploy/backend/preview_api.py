@@ -6,7 +6,7 @@ import os
 import sys
 from threading import Lock
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
 import torch
@@ -37,8 +37,8 @@ def health():
     return {"status": "healthy", "detector": "trained-image-detector"}
 
 
-@app.post("/api/analyze/image")
-@app.post("/api/analyze")
+@app.post("/api/analyze/image", dependencies=[Depends(get_current_user)])
+@app.post("/api/analyze", dependencies=[Depends(get_current_user)])
 def analyze(file: UploadFile = File(...)):
     if Path(file.filename or "").suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
         raise HTTPException(400, "Use a JPG, PNG, or WebP image.")
@@ -83,13 +83,13 @@ def analyze(file: UploadFile = File(...)):
     }
 
 
-@app.post("/api/analyze/video")
+@app.post("/api/analyze/video", dependencies=[Depends(get_current_user)])
 def analyze_video(file: UploadFile = File(...)):
     return read_video(file, detector)
 
 
-app.add_api_route("/api/analyze/text", analyze_text, methods=["POST"])
-app.add_api_route("/api/analyze/text/extract", extract_text, methods=["POST"])
+app.add_api_route("/api/analyze/text", analyze_text, methods=["POST"], dependencies=[Depends(get_current_user)])
+app.add_api_route("/api/analyze/text/extract", extract_text, methods=["POST"], dependencies=[Depends(get_current_user)])
 app.add_api_route("/api/auth/register", register_user, methods=["POST"])
 app.add_api_route("/api/auth/login", login_user, methods=["POST"])
 app.add_api_route("/api/auth/me", get_current_user, methods=["GET"])

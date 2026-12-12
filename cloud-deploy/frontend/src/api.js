@@ -1,4 +1,4 @@
-import { apiUrl } from './apiBase';
+import { apiUrl, authHeaders } from './apiBase';
 
 export async function analyzeImage(file) {
   const formData = new FormData();
@@ -6,6 +6,7 @@ export async function analyzeImage(file) {
 
   const response = await fetch(apiUrl('/api/analyze/image'), {
     method: 'POST',
+    headers: authHeaders(),
     body: formData,
   });
   if (!response.ok) {

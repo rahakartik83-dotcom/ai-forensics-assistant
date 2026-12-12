@@ -1,4 +1,4 @@
-import { apiUrl } from '../apiBase';
+import { apiUrl, authHeaders } from '../apiBase';
 import { useEffect, useRef, useState } from 'react';
 import Card from '../components/common/Card';
 
@@ -50,7 +50,11 @@ export default function VideoAnalyze() {
     const body = new FormData();
     body.append('file', file);
     try {
-      const response = await fetch(apiUrl('/api/analyze/video'), { method: 'POST', body });
+      const response = await fetch(apiUrl('/api/analyze/video'), {
+        method: 'POST',
+        headers: authHeaders(),
+        body,
+      });
       const scan = await response.json();
       if (!response.ok) throw new Error(typeof scan.detail === 'string' ? scan.detail : 'The video could not be checked.');
       setResult(scan);

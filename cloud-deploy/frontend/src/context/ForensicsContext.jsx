@@ -115,6 +115,8 @@ export function ForensicsProvider({ children }) {
     saveStoredAuth(null, true);
     setToken(null);
     setUser(null);
+    setCurrentResult(null);
+    setHistory([]);
   };
 
   const applyRealAnalysisResult = (data, file, previewUrl = null) => {

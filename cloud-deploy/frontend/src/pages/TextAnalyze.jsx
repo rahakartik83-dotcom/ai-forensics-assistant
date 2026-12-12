@@ -1,4 +1,4 @@
-import { apiUrl } from '../apiBase';
+import { apiUrl, authHeaders } from '../apiBase';
 import { useState } from 'react';
 import Card from '../components/common/Card';
 
@@ -6,7 +6,11 @@ const base = apiUrl('/api/analyze/text');
 const maxLength = 12000;
 
 async function submit(url, options) {
-  const response = await fetch(url, { method: 'POST', ...options });
+  const response = await fetch(url, {
+    method: 'POST',
+    ...options,
+    headers: { ...authHeaders(), ...(options?.headers || {}) },
+  });
   const data = await response.json();
   if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'The text could not be checked.');
   return data;
