@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../common/Sidebar';
 import {
   Menu,
   Bell,
+  LogOut,
 } from 'lucide-react';
 import { useForensics } from '../../context/ForensicsContext';
 
 export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user } = useForensics();
+  const { user, logout } = useForensics();
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Determine active breadcrumb name
   const pathName = location.pathname.replace('/', '') || 'dashboard';
@@ -59,12 +61,24 @@ export default function DashboardLayout() {
               className="flex items-center gap-2 pl-2 border-l border-[#1F2937]"
             >
               <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-xs font-bold text-white">
-                {user.name.charAt(0)}
+                {(user?.name || 'U').charAt(0).toUpperCase()}
               </div>
               <span className="hidden md:block text-xs font-medium text-gray-200">
-                {user.name}
+                {user?.name || 'Analyst'}
               </span>
             </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+              title="Sign out"
+              className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </header>
 

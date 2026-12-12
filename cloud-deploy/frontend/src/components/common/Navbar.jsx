@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Shield, Scan, Menu, X, ArrowRight, LayoutDashboard } from 'lucide-react';
+import { Shield, Scan, Menu, X, ArrowRight, LogOut } from 'lucide-react';
 import Button from './Button';
+import { useForensics } from '../../context/ForensicsContext';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { isAuthenticated, logout } = useForensics();
   const location = useLocation();
 
   const navLinks = [
@@ -52,16 +54,31 @@ export default function Navbar() {
 
           {/* Right side actions */}
           <div className="hidden md:flex items-center gap-3">
-            <Link to="/login">
-              <Button variant="outline" size="sm">
-                Login
-              </Button>
-            </Link>
-            <Link to="/analyze">
-              <Button variant="primary" size="sm" icon={ArrowRight} iconPosition="right">
-                Get Started
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link to="/dashboard">
+                  <Button variant="primary" size="sm" icon={ArrowRight} iconPosition="right">
+                    Dashboard
+                  </Button>
+                </Link>
+                <Button variant="outline" size="sm" icon={LogOut} onClick={logout}>
+                  Sign Out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="outline" size="sm">
+                    Login
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button variant="primary" size="sm" icon={ArrowRight} iconPosition="right">
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile hamburger button */}

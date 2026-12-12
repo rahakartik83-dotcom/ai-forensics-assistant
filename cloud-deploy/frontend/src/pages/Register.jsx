@@ -1,31 +1,46 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield, Scan, Lock, Mail, User, ArrowRight } from 'lucide-react';
+import { Shield, Scan, Lock, Mail, User, ArrowRight, AlertCircle } from 'lucide-react';
 import Button from '../components/common/Button';
 import Card from '../components/common/Card';
 import { useForensics } from '../context/ForensicsContext';
 
 export default function Register() {
   const navigate = useNavigate();
-  const { setUser } = useForensics();
+  const { register } = useForensics();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (name) {
-      setUser((prev) => ({ ...prev, name, email: email || prev.email }));
+    setError('');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
     }
-    navigate('/dashboard');
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await register(name, email, password);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err?.message || 'Could not create account.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
       <div className="w-full max-w-md space-y-6">
-        {/* Brand Logo & Header */}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-3 group">
             <div className="relative w-11 h-11 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:border-blue-400 group-hover:shadow-lg group-hover:shadow-blue-500/20 transition-all">
@@ -39,9 +54,15 @@ export default function Register() {
           </p>
         </div>
 
-        {/* Register Form Card */}
         <Card className="p-8 bg-[#0D1117]/90 border-[#1F2937] shadow-2xl">
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-300">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
             <div>
               <label className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">
                 Name
@@ -51,9 +72,10 @@ export default function Register() {
                 <input
                   type="text"
                   required
+                  minLength={2}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Kartikey Raha"
+                  placeholder="Full name"
                   className="w-full bg-[#07090D] border border-[#1F2937] rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
@@ -70,7 +92,7 @@ export default function Register() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="kartikey@example.com"
+                  placeholder="analyst@forensics.lab"
                   className="w-full bg-[#07090D] border border-[#1F2937] rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
@@ -85,9 +107,10 @@ export default function Register() {
                 <input
                   type="password"
                   required
+                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="At least 8 characters"
                   className="w-full bg-[#07090D] border border-[#1F2937] rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
@@ -102,9 +125,10 @@ export default function Register() {
                 <input
                   type="password"
                   required
+                  minLength={8}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="Re-enter your password"
                   className="w-full bg-[#07090D] border border-[#1F2937] rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
@@ -114,11 +138,12 @@ export default function Register() {
               type="submit"
               variant="primary"
               size="lg"
+              disabled={submitting}
               className="w-full justify-center mt-4 shadow-lg shadow-blue-600/20"
               icon={ArrowRight}
               iconPosition="right"
             >
-              Create Account
+              {submitting ? 'Creating account...' : 'Create Account'}
             </Button>
           </form>
 

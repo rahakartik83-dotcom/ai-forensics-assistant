@@ -19,6 +19,7 @@ from metadata import run_metadata
 from visual_detector import VisualDetector
 from video_forensics import read_video
 from text_api import analyze_text, extract_text
+from auth import get_current_user, login_user, register_user
 
 torch.set_num_threads(4)
 detector = Detector()
@@ -28,7 +29,7 @@ app = FastAPI(title="AI Forensics Assistant local preview")
 origins = [value.strip().rstrip("/") for value in os.getenv("FRONTEND_ORIGINS", "").split(",") if value.strip()]
 if origins:
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
-                       allow_headers=["Content-Type"])
+                       allow_headers=["Content-Type", "Authorization"])
 
 
 @app.get("/api/health")
@@ -89,3 +90,6 @@ def analyze_video(file: UploadFile = File(...)):
 
 app.add_api_route("/api/analyze/text", analyze_text, methods=["POST"])
 app.add_api_route("/api/analyze/text/extract", extract_text, methods=["POST"])
+app.add_api_route("/api/auth/register", register_user, methods=["POST"])
+app.add_api_route("/api/auth/login", login_user, methods=["POST"])
+app.add_api_route("/api/auth/me", get_current_user, methods=["GET"])

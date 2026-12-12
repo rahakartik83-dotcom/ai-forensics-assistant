@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { ForensicsProvider } from './context/ForensicsContext';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { ForensicsProvider, useForensics } from './context/ForensicsContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import ServerWakeupOverlay from './components/common/ServerWakeupOverlay';
 
@@ -30,6 +30,15 @@ function ScrollToTop() {
   return null;
 }
 
+function ProtectedRoute({ children }) {
+  const { isAuthenticated } = useForensics();
+  const location = useLocation();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+  return children;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -46,7 +55,7 @@ export default function App() {
             </Route>
 
             {/* Authenticated Dashboard / Forensic Suite Routes */}
-            <Route element={<DashboardLayout />}>
+            <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/analyze" element={<Analyze />} />
               <Route path="/text" element={<TextAnalyze />} />

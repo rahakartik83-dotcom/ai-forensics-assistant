@@ -1,17 +1,100 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { DEFAULT_ANALYSIS_RESULT, RECENT_ANALYSES } from '../data/mockData';
+import { apiUrl } from '../apiBase';
 
 const ForensicsContext = createContext();
+const AUTH_STORAGE_KEY = 'afa_auth_session';
+
+function readStoredAuth() {
+  for (const store of [localStorage, sessionStorage]) {
+    try {
+      const raw = store.getItem(AUTH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.token && parsed?.user) return parsed;
+      }
+    } catch {}
+  }
+  return { token: null, user: null };
+}
+
+function saveStoredAuth(session, rememberMe) {
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+  sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  if (!session?.token || !session?.user) return;
+  const target = rememberMe ? localStorage : sessionStorage;
+  target.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+}
 
 export function ForensicsProvider({ children }) {
+  const initialAuth = readStoredAuth();
   const [currentResult, setCurrentResult] = useState(DEFAULT_ANALYSIS_RESULT);
   const [history, setHistory] = useState(RECENT_ANALYSES);
-  const [user, setUser] = useState({
-    name: 'Kartikey Raha',
-    email: 'kartikey@example.com',
-    role: 'Lead Forensic Investigator',
-    organization: 'Digital Forensics Lab',
-  });
+  const [token, setToken] = useState(initialAuth.token);
+  const [user, setUser] = useState(initialAuth.user);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    fetch(apiUrl('/api/auth/me'), {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        if (!active) return;
+        if (res.status === 401) {
+          saveStoredAuth(null, true);
+          setToken(null);
+          setUser(null);
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.user) setUser(data.user);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  const login = async (email, password, rememberMe = true) => {
+    const res = await fetch(apiUrl('/api/auth/login'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.detail || 'Invalid email or password.');
+    }
+    saveStoredAuth({ token: data.token, user: data.user }, rememberMe);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const register = async (name, email, password) => {
+    const res = await fetch(apiUrl('/api/auth/register'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.detail || 'Could not create account.');
+    }
+    saveStoredAuth({ token: data.token, user: data.user }, true);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const logout = () => {
+    saveStoredAuth(null, true);
+    setToken(null);
+    setUser(null);
+  };
 
   const applyRealAnalysisResult = (data, file, previewUrl = null) => {
     let generatedPreview = previewUrl;
@@ -86,6 +169,11 @@ export function ForensicsProvider({ children }) {
         setHistory,
         user,
         setUser,
+        token,
+        isAuthenticated: Boolean(token && user),
+        login,
+        register,
+        logout,
         applyRealAnalysisResult,
       }}
     >

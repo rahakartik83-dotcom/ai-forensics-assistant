@@ -32,6 +32,8 @@ fi
 sudo docker build -t forensics-api "$APP_DIR/cloud-deploy"
 
 # 1. Start container automatically on EC2 boot
+sudo mkdir -p /opt/forensics-data
+sudo chmod 777 /opt/forensics-data
 cat <<'EOF' | sudo tee /etc/systemd/system/forensics-api.service >/dev/null
 [Unit]
 Description=AI Forensics Assistant API Container
@@ -42,7 +44,7 @@ Requires=docker.service
 Restart=always
 RestartSec=5
 ExecStartPre=-/usr/bin/docker rm -f forensics-api
-ExecStart=/usr/bin/docker run --name forensics-api --rm --env-file /etc/forensics.env -p 127.0.0.1:8080:8080 forensics-api
+ExecStart=/usr/bin/docker run --name forensics-api --rm --env-file /etc/forensics.env -v /opt/forensics-data:/data -p 127.0.0.1:8080:8080 forensics-api
 ExecStop=/usr/bin/docker stop forensics-api
 
 [Install]
