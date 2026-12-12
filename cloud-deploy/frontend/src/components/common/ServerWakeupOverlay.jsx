@@ -22,7 +22,7 @@ export default function ServerWakeupOverlay() {
   const [serverState, setServerState] = useState('checking'); // checking | ready | waking | unconfigured
   const [ec2State, setEc2State] = useState('');
   const [elapsed, setElapsed] = useState(0);
-  const [minimized, setMinimized] = useState(false);
+  const [minimized, setMinimized] = useState(true);
   const [justReady, setJustReady] = useState(false);
 
   // Mini-game state
@@ -168,17 +168,20 @@ export default function ServerWakeupOverlay() {
 
   if (minimized) {
     return (
-      <button
-        type="button"
-        onClick={() => setMinimized(false)}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border border-cyan-500/40 bg-slate-900/95 px-4 py-3 text-left text-sm text-slate-100 shadow-2xl backdrop-blur transition hover:border-cyan-400"
-      >
-        <Cpu className="h-5 w-5 animate-pulse text-cyan-400" />
+      <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border border-cyan-500/40 bg-slate-900/95 px-4 py-3 text-left text-sm text-slate-100 shadow-2xl backdrop-blur">
+        <Cpu className="h-5 w-5 shrink-0 animate-pulse text-cyan-400" />
         <div>
-          <div className="font-semibold">Server loading ({elapsed}s / ~90s)</div>
-          <div className="text-xs text-cyan-300">Click to play mini-game while you wait</div>
+          <div className="font-semibold">AI server is waking up ({elapsed}s / ~90s)</div>
+          <div className="text-xs text-slate-400">Starting cloud backend &amp; loading models</div>
         </div>
-      </button>
+        <button
+          type="button"
+          onClick={() => setMinimized(false)}
+          className="ml-2 shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400/40 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/30 hover:text-white"
+        >
+          Play Mini-Game
+        </button>
+      </div>
     );
   }
 
