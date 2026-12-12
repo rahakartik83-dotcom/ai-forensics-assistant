@@ -30,7 +30,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
-          <p>© {new Date().getFullYear()} AI Forensics Assistant (AFA). Academic Diploma Major Project Prototype.</p>
+          <p>© {new Date().getFullYear()} AI Forensics Assistant. All rights reserved.</p>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>Prototype Environment Active</span>

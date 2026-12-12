@@ -17,18 +17,21 @@ import Button from '../components/common/Button';
 import Card from '../components/common/Card';
 import AnalysisTable from '../components/forensics/AnalysisTable';
 import { ActivityChartCard, DistributionChartCard } from '../components/forensics/ChartCard';
-import { DASHBOARD_METRICS } from '../data/mockData';
 import { useForensics } from '../context/ForensicsContext';
 
 export default function Dashboard() {
   const { history, user } = useForensics();
+  const totalCount = history.length;
+  const aiCount = history.filter((item) => item.statusType === 'danger').length;
+  const authenticCount = history.filter((item) => item.statusType === 'success').length;
+  const suspiciousCount = history.filter((item) => item.statusType === 'warning').length;
 
   return (
     <div className="space-y-8">
       {/* Top Welcome Header */}
       <PageHeader
         badge="SECURITY STATUS: ACTIVE"
-        title={`Good evening, ${user.name.split(' ')[0]}`}
+        title={`Welcome, ${(user?.name || 'Analyst').split(' ')[0]}`}
         subtitle="Here's your forensic analysis overview."
         actions={
           <div className="flex items-center gap-3">
@@ -46,53 +49,36 @@ export default function Dashboard() {
         }
       />
 
-      {/* Demo Notice Banner */}
-      <div className="p-3 rounded-lg bg-blue-950/30 border border-blue-500/20 flex items-center justify-between text-xs text-blue-300">
-        <div className="flex items-center gap-2">
-          <Info className="w-4 h-4 text-blue-400 shrink-0" />
-          <span>
-            <strong>Demo Environment:</strong> All metric counters, classification distributions, and sample records are simulated for academic demonstration.
-          </span>
-        </div>
-        <span className="font-mono text-[10px] uppercase text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/30">
-          Sample Data Mode
-        </span>
-      </div>
-
       {/* KPI Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title={DASHBOARD_METRICS.totalAnalyses.label}
-          value={DASHBOARD_METRICS.totalAnalyses.value}
-          change={DASHBOARD_METRICS.totalAnalyses.change}
-          description="vs last 30 days"
+          title="Total Analyses"
+          value={String(totalCount)}
+          description="Files inspected in your workspace"
           icon={Cpu}
           iconColor="text-blue-400"
           iconBg="bg-blue-500/10 border-blue-500/20"
         />
         <StatCard
-          title={DASHBOARD_METRICS.aiDetected.label}
-          value={DASHBOARD_METRICS.aiDetected.value}
-          change={DASHBOARD_METRICS.aiDetected.change}
+          title="AI Detected"
+          value={String(aiCount)}
           description="Synthetic content flags"
           icon={ShieldAlert}
           iconColor="text-red-400"
           iconBg="bg-red-500/10 border-red-500/20"
         />
         <StatCard
-          title={DASHBOARD_METRICS.humanContent.label}
-          value={DASHBOARD_METRICS.humanContent.value}
-          change={DASHBOARD_METRICS.humanContent.change}
-          description="Authentic media confirmed"
+          title="Authentic / Clear"
+          value={String(authenticCount)}
+          description="No strong AI signs found"
           icon={ShieldCheck}
           iconColor="text-emerald-400"
           iconBg="bg-emerald-500/10 border-emerald-500/20"
         />
         <StatCard
-          title={DASHBOARD_METRICS.reportsGenerated.label}
-          value={DASHBOARD_METRICS.reportsGenerated.value}
-          change={DASHBOARD_METRICS.reportsGenerated.change}
-          description="Audit dossiers exported"
+          title="Mixed / Review"
+          value={String(suspiciousCount)}
+          description="Inconclusive or partial signals"
           icon={FileCheck2}
           iconColor="text-purple-400"
           iconBg="bg-purple-500/10 border-purple-500/20"
@@ -102,10 +88,10 @@ export default function Dashboard() {
       {/* Charts Section: Analysis Activity & Detection Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <ActivityChartCard />
+          <ActivityChartCard history={history} />
         </div>
         <div>
-          <DistributionChartCard />
+          <DistributionChartCard history={history} />
         </div>
       </div>
 

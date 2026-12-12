@@ -1,9 +1,19 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { DEFAULT_ANALYSIS_RESULT, RECENT_ANALYSES } from '../data/mockData';
 import { apiUrl } from '../apiBase';
 
 const ForensicsContext = createContext();
 const AUTH_STORAGE_KEY = 'afa_auth_session';
+
+function readStoredHistory(email) {
+  if (!email) return [];
+  try {
+    const raw = localStorage.getItem(`afa_history_${email}`);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function readStoredAuth() {
   for (const store of [localStorage, sessionStorage]) {
@@ -28,10 +38,21 @@ function saveStoredAuth(session, rememberMe) {
 
 export function ForensicsProvider({ children }) {
   const initialAuth = readStoredAuth();
-  const [currentResult, setCurrentResult] = useState(DEFAULT_ANALYSIS_RESULT);
-  const [history, setHistory] = useState(RECENT_ANALYSES);
+  const [currentResult, setCurrentResult] = useState(null);
   const [token, setToken] = useState(initialAuth.token);
   const [user, setUser] = useState(initialAuth.user);
+  const [history, setHistory] = useState(() => readStoredHistory(initialAuth.user?.email));
+
+  useEffect(() => {
+    setHistory(readStoredHistory(user?.email));
+  }, [user?.email]);
+
+  useEffect(() => {
+    if (!user?.email) return;
+    try {
+      localStorage.setItem(`afa_history_${user.email}`, JSON.stringify(history));
+    } catch {}
+  }, [history, user?.email]);
 
   useEffect(() => {
     if (!token) return;
@@ -116,20 +137,19 @@ export function ForensicsProvider({ children }) {
     const fileSize = file?.size ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : '1.24 MB';
 
     const newResult = {
-      ...DEFAULT_ANALYSIS_RESULT,
       id: data?.id || `AFA-2026-000${Math.floor(100 + Math.random() * 900)}`,
       filename: fileName,
       fileType: data?.fileType || 'image',
       fileSize: fileSize,
-      sha256: data?.sha256 || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-      resolution: data?.resolution || '2048 x 2048 px',
+      sha256: data?.sha256 || 'Unavailable',
+      resolution: data?.resolution || 'N/A',
       analysisDate: new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' }),
       confidence: typeof data?.confidence === 'number' ? data.confidence : (parseFloat(data?.confidence) || 85.0),
       assessment: data?.assessment || (isAuthentic ? 'Likely Authentic' : 'Likely AI Generated'),
       status: data?.status || (isAuthentic ? 'Authentic Capture' : 'High Confidence'),
-      summary: data?.summary || DEFAULT_ANALYSIS_RESULT.summary,
-      evidenceCards: Array.isArray(data?.evidenceCards) && data.evidenceCards.length > 0 ? data.evidenceCards : DEFAULT_ANALYSIS_RESULT.evidenceCards,
-      timeline: Array.isArray(data?.timeline) && data.timeline.length > 0 ? data.timeline : DEFAULT_ANALYSIS_RESULT.timeline,
+      summary: data?.summary || '',
+      evidenceCards: Array.isArray(data?.evidenceCards) ? data.evidenceCards : [],
+      timeline: Array.isArray(data?.timeline) ? data.timeline : [],
       previewUrl: generatedPreview,
       heatmapUrl: data?.heatmap_url || data?.heatmapUrl || null,
       aiScore: data?.aiScore !== undefined ? data.aiScore : data?.ai_probability,

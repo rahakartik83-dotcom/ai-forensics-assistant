@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   Printer,
   Download,
@@ -7,11 +8,26 @@ import {
   FileCheck,
 } from 'lucide-react';
 import Button from '../components/common/Button';
+import Card from '../components/common/Card';
 import PageHeader from '../components/common/PageHeader';
 import { useForensics } from '../context/ForensicsContext';
 
 export default function Report() {
   const { currentResult, user } = useForensics();
+
+  if (!currentResult) {
+    return (
+      <Card className="mx-auto max-w-xl space-y-4 p-8 text-center">
+        <h2 className="text-xl font-bold text-white">No Forensic Report Selected</h2>
+        <p className="text-sm text-gray-400">
+          Analyze an image, video, or text first to generate a forensic certificate.
+        </p>
+        <Link to="/analyze" className="inline-block">
+          <Button variant="primary" size="md">Start New Analysis</Button>
+        </Link>
+      </Card>
+    );
+  }
 
   const handlePrint = () => {
     window.print();
@@ -139,7 +155,7 @@ export default function Report() {
               </span>
             </div>
             <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1 border-t border-gray-800">
-              <span>Notice: Clearly labelled DEMO hash generated for verification simulation.</span>
+              <span>Cryptographic SHA-256 digest computed from the uploaded file bytes.</span>
               <span className="text-emerald-400">Status: Unaltered</span>
             </div>
           </div>
