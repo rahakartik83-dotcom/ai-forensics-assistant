@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import Card from '../components/common/Card';
 
@@ -12,11 +13,12 @@ async function submit(url, options) {
 }
 
 export default function TextAnalyze() {
-  const [mode, setMode] = useState('paste');
+  const { state } = useLocation();
+  const [mode, setMode] = useState(() => state?.textImage ? 'image' : 'paste');
   const [detector, setDetector] = useState('general');
-  const [pastedText, setPastedText] = useState('');
+  const [pastedText, setPastedText] = useState(() => state?.pastedText ?? '');
   const [extractedText, setExtractedText] = useState(null);
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState(() => state?.textImage ?? null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');

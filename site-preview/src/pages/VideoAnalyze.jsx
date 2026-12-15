@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import Card from '../components/common/Card';
 
@@ -10,7 +11,8 @@ function displayRate(ratio) {
 }
 
 export default function VideoAnalyze() {
-  const [file, setFile] = useState(null);
+  const { state } = useLocation();
+  const [file, setFile] = useState(() => state?.videoFile ?? null);
   const [url, setUrl] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');

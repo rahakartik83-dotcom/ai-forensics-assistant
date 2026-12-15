@@ -38,7 +38,7 @@ export default function UploadBox() {
     { ext: 'MP4', type: 'video' },
     { ext: 'MOV', type: 'video' },
     { ext: 'TXT', type: 'text' },
-    { ext: 'PDF', type: 'text' },
+    { ext: 'WEBM', type: 'video' },
   ];
 
   const analysisTypes = [
@@ -53,7 +53,7 @@ export default function UploadBox() {
 
     // Detect type and select suitable analysis type
     const lowerName = file.name.toLowerCase();
-    if (lowerName.endsWith('.mp4') || lowerName.endsWith('.mov')) {
+    if (/\.(mp4|mov|webm)$/.test(lowerName)) {
       setAnalysisType('Video Forensics');
     } else if (lowerName.endsWith('.txt') || lowerName.endsWith('.pdf')) {
       setAnalysisType('Text Forensics');
@@ -97,16 +97,49 @@ export default function UploadBox() {
     setErrorMessage(null);
 
     if (!selectedFile) {
-      setErrorMessage("Please select an image file to analyze.");
+      setErrorMessage('Select a file to analyze.');
       return;
     }
 
-    const lowerName = (selectedFile.name || '').toLowerCase();
-    const isImage = selectedFile.type?.startsWith('image/') || lowerName.match(/\.(jpg|jpeg|png|webp|bmp|tiff)$/i);
-    const isTextOrVideo = lowerName.match(/\.(txt|pdf|mp4|mov)$/i) || analysisType === 'Text Forensics' || analysisType === 'Video Forensics';
-
-    if (isTextOrVideo || !isImage) {
-      setErrorMessage("Text and video detection are not implemented yet");
+    const name = selectedFile.name;
+    const isImage = /\.(jpg|jpeg|png|webp)$/i.test(name);
+    if (analysisType === 'Video Forensics') {
+      if (!/\.(mp4|mov|webm)$/i.test(name) || selectedFile.size > 100 * 1024 * 1024) {
+        setErrorMessage('Choose an MP4, MOV, or WebM file up to 100 MB.');
+        return;
+      }
+      navigate('/video', { state: { videoFile: selectedFile } });
+      return;
+    }
+    if (analysisType === 'Text Forensics') {
+      if (isImage) {
+        if (selectedFile.size > 10 * 1024 * 1024) {
+          setErrorMessage('Choose a screenshot up to 10 MB.');
+          return;
+        }
+        navigate('/text', { state: { textImage: selectedFile } });
+      } else if (/\.txt$/i.test(name)) {
+        if (selectedFile.size > 48000) {
+          setErrorMessage('Use a text file with up to 12,000 characters.');
+          return;
+        }
+        try {
+          const pastedText = await selectedFile.text();
+          if (pastedText.length > 12000) {
+            setErrorMessage('Use a text file with up to 12,000 characters.');
+            return;
+          }
+          navigate('/text', { state: { pastedText } });
+        } catch {
+          setErrorMessage('The text file could not be read.');
+        }
+      } else {
+        setErrorMessage('Choose a TXT file or screenshot, or paste text on the Check text page.');
+      }
+      return;
+    }
+    if (!isImage) {
+      setErrorMessage('Choose a JPG, PNG, or WebP image.');
       return;
     }
 
@@ -189,7 +222,7 @@ export default function UploadBox() {
           ref={fileInputRef}
           type="file"
           className="hidden"
-          accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.txt,.pdf"
+          accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,.txt"
           onChange={(e) => {
             if (e.target.files && e.target.files[0]) {
               handleFileChange(e.target.files[0]);
